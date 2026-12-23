@@ -5,7 +5,8 @@ public class AudioManager : MonoBehaviour
     public static AudioManager Instance;
     private bool sfxEnabled = true;
     private bool musicEnabled = true;
-    private bool muted;
+    public bool Muted { get; private set; }
+    private const string MUTE_KEY = "MasterMuted";
     private const string SFX_KEY = "SFXEnabled";
     private const string MUSIC_KEY = "MusicEnabled";
 
@@ -36,20 +37,31 @@ public class AudioManager : MonoBehaviour
         DontDestroyOnLoad(gameObject);
 
         LoadSettings();
+        AudioListener.pause = !Application.isFocused;
     }
 
     private void Start()
     {
         SetupMusic();
     }
+    private void OnApplicationFocus(bool focused)
+    {
+        if (Instance == this)
+            AudioListener.pause = !focused;
+    }
+
     public void ToggleMute()
     {
-    muted = !muted;
-
-    AudioListener.volume = muted ? 0f : 1f;
+        Muted = !Muted;
+        AudioListener.volume = Muted ? 0f : 1f;
+        PlayerPrefs.SetInt(MUTE_KEY, Muted ? 1 : 0);
+        PlayerPrefs.Save();
     }
+
     private void LoadSettings()
     {
+        Muted = PlayerPrefs.GetInt(MUTE_KEY, 0) == 1;
+        AudioListener.volume = Muted ? 0f : 1f;
         sfxEnabled =
             PlayerPrefs.GetInt(SFX_KEY, 1) == 1;
 

@@ -65,6 +65,12 @@ public class SaveManager : MonoBehaviour
         if (saveData.Levels == null)
             saveData.Levels = new List<LevelProgress>();
 
+        for (int i = 0; i < saveData.Levels.Count; i++)
+            saveData.Levels[i] ??= new LevelProgress();
+
+        if (saveData.Levels.Count > 0)
+            saveData.Levels[0].Unlocked = true;
+
         if (saveData.Levels.Count == 0)
         {
             saveData.Levels.Add(
@@ -82,6 +88,7 @@ public class SaveManager : MonoBehaviour
     public void DeleteSave()
     {
         PlayerPrefs.DeleteKey(SAVE_KEY);
+        PlayerPrefs.DeleteKey(TutorialManager.SkipKey);
         PlayerPrefs.Save();
 
         saveData = new SaveData();
@@ -111,8 +118,6 @@ public class SaveManager : MonoBehaviour
 
     public bool IsUnlocked(int levelIndex)
     {
-        EnsureLevelExists(levelIndex);
-
         if (levelIndex < 0 || levelIndex >= saveData.Levels.Count)
             return false;
 

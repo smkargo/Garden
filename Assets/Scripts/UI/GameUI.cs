@@ -3,6 +3,16 @@ using UnityEngine.SceneManagement;
 
 public class GameUI : MonoBehaviour
 {
+    [SerializeField] private UnityEngine.UI.Image soundButton;
+
+    private void Start() => RefreshSoundButton();
+
+    private void RefreshSoundButton()
+    {
+        if (soundButton != null && AudioManager.Instance != null)
+            soundButton.color = AudioManager.Instance.Muted ? Color.gray : Color.white;
+    }
+
     public void Home()
     {
         if (CrazyGamesManager.Instance != null)
@@ -28,5 +38,6 @@ public class GameUI : MonoBehaviour
     {
         if (AudioManager.Instance != null)
             AudioManager.Instance.ToggleMute();
+        RefreshSoundButton();
     }
 }

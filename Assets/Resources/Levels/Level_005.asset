@@ -14,13 +14,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::LevelData
   LevelName: Level_005
   Board:
-    Width: 7
-    Height: 7
+    Width: 5
+    Height: 5
     Cells:
     - CellId: 0
       Exists: 1
       IsNumberTile: 1
-      RegionSize: 8
+      RegionSize: 5
       RegionId: -1
     - CellId: 1
       Exists: 1
@@ -35,7 +35,7 @@ MonoBehaviour:
     - CellId: 3
       Exists: 1
       IsNumberTile: 1
-      RegionSize: 3
+      RegionSize: 4
       RegionId: -1
     - CellId: 4
       Exists: 1
@@ -44,13 +44,13 @@ MonoBehaviour:
       RegionId: -1
     - CellId: 5
       Exists: 1
-      IsNumberTile: 0
-      RegionSize: 0
+      IsNumberTile: 1
+      RegionSize: 5
       RegionId: -1
     - CellId: 6
       Exists: 1
-      IsNumberTile: 1
-      RegionSize: 3
+      IsNumberTile: 0
+      RegionSize: 0
       RegionId: -1
     - CellId: 7
       Exists: 1
@@ -58,34 +58,34 @@ MonoBehaviour:
       RegionSize: 0
       RegionId: -1
     - CellId: 8
-      Exists: 0
-      IsNumberTile: 0
-      RegionSize: 0
+      Exists: 1
+      IsNumberTile: 1
+      RegionSize: 5
       RegionId: -1
     - CellId: 9
-      Exists: 0
+      Exists: 1
       IsNumberTile: 0
       RegionSize: 0
       RegionId: -1
     - CellId: 10
-      Exists: 0
+      Exists: 1
       IsNumberTile: 0
       RegionSize: 0
       RegionId: -1
     - CellId: 11
-      Exists: 0
+      Exists: 1
       IsNumberTile: 0
       RegionSize: 0
       RegionId: -1
     - CellId: 12
-      Exists: 0
+      Exists: 1
       IsNumberTile: 0
       RegionSize: 0
       RegionId: -1
     - CellId: 13
       Exists: 1
-      IsNumberTile: 1
-      RegionSize: 7
+      IsNumberTile: 0
+      RegionSize: 0
       RegionId: -1
     - CellId: 14
       Exists: 1
@@ -94,8 +94,8 @@ MonoBehaviour:
       RegionId: -1
     - CellId: 15
       Exists: 1
-      IsNumberTile: 1
-      RegionSize: 3
+      IsNumberTile: 0
+      RegionSize: 0
       RegionId: -1
     - CellId: 16
       Exists: 1
@@ -104,8 +104,8 @@ MonoBehaviour:
       RegionId: -1
     - CellId: 17
       Exists: 1
-      IsNumberTile: 1
-      RegionSize: 5
+      IsNumberTile: 0
+      RegionSize: 0
       RegionId: -1
     - CellId: 18
       Exists: 1
@@ -114,8 +114,8 @@ MonoBehaviour:
       RegionId: -1
     - CellId: 19
       Exists: 1
-      IsNumberTile: 1
-      RegionSize: 2
+      IsNumberTile: 0
+      RegionSize: 0
       RegionId: -1
     - CellId: 20
       Exists: 1
@@ -128,7 +128,7 @@ MonoBehaviour:
       RegionSize: 0
       RegionId: -1
     - CellId: 22
-      Exists: 0
+      Exists: 1
       IsNumberTile: 0
       RegionSize: 0
       RegionId: -1
@@ -139,127 +139,7 @@ MonoBehaviour:
       RegionId: -1
     - CellId: 24
       Exists: 1
-      IsNumberTile: 0
-      RegionSize: 0
-      RegionId: -1
-    - CellId: 25
-      Exists: 1
-      IsNumberTile: 0
-      RegionSize: 0
-      RegionId: -1
-    - CellId: 26
-      Exists: 0
-      IsNumberTile: 0
-      RegionSize: 0
-      RegionId: -1
-    - CellId: 27
-      Exists: 1
-      IsNumberTile: 0
-      RegionSize: 0
-      RegionId: -1
-    - CellId: 28
-      Exists: 1
-      IsNumberTile: 0
-      RegionSize: 0
-      RegionId: -1
-    - CellId: 29
-      Exists: 0
-      IsNumberTile: 0
-      RegionSize: 0
-      RegionId: -1
-    - CellId: 30
-      Exists: 1
-      IsNumberTile: 0
-      RegionSize: 0
-      RegionId: -1
-    - CellId: 31
-      Exists: 1
-      IsNumberTile: 0
-      RegionSize: 0
-      RegionId: -1
-    - CellId: 32
-      Exists: 1
-      IsNumberTile: 0
-      RegionSize: 0
-      RegionId: -1
-    - CellId: 33
-      Exists: 0
-      IsNumberTile: 0
-      RegionSize: 0
-      RegionId: -1
-    - CellId: 34
-      Exists: 1
-      IsNumberTile: 0
-      RegionSize: 0
-      RegionId: -1
-    - CellId: 35
-      Exists: 1
-      IsNumberTile: 0
-      RegionSize: 0
-      RegionId: -1
-    - CellId: 36
-      Exists: 0
-      IsNumberTile: 0
-      RegionSize: 0
-      RegionId: -1
-    - CellId: 37
-      Exists: 1
-      IsNumberTile: 0
-      RegionSize: 0
-      RegionId: -1
-    - CellId: 38
-      Exists: 1
-      IsNumberTile: 0
-      RegionSize: 0
-      RegionId: -1
-    - CellId: 39
-      Exists: 1
-      IsNumberTile: 0
-      RegionSize: 0
-      RegionId: -1
-    - CellId: 40
-      Exists: 0
-      IsNumberTile: 0
-      RegionSize: 0
-      RegionId: -1
-    - CellId: 41
-      Exists: 1
-      IsNumberTile: 0
-      RegionSize: 0
-      RegionId: -1
-    - CellId: 42
-      Exists: 1
-      IsNumberTile: 0
-      RegionSize: 0
-      RegionId: -1
-    - CellId: 43
-      Exists: 1
-      IsNumberTile: 0
-      RegionSize: 0
-      RegionId: -1
-    - CellId: 44
-      Exists: 1
       IsNumberTile: 1
-      RegionSize: 7
-      RegionId: -1
-    - CellId: 45
-      Exists: 1
-      IsNumberTile: 0
-      RegionSize: 0
-      RegionId: -1
-    - CellId: 46
-      Exists: 1
-      IsNumberTile: 0
-      RegionSize: 0
-      RegionId: -1
-    - CellId: 47
-      Exists: 1
-      IsNumberTile: 0
-      RegionSize: 0
-      RegionId: -1
-    - CellId: 48
-      Exists: 1
-      IsNumberTile: 0
-      RegionSize: 0
+      RegionSize: 6
       RegionId: -1
   Notes: 

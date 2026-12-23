@@ -6,9 +6,18 @@ public class CrazyGamesManager : MonoBehaviour
     public static CrazyGamesManager Instance;
 
     private bool gameplayStarted;
+    private bool reportedGameplay;
 
-    private int completedAttempts = 0;
-    private const int ATTEMPTS_PER_AD = 4;
+    private float activeSeconds;
+
+    private void Update()
+    {
+        if (!gameplayStarted || !Application.isFocused || Time.timeScale == 0 || activeSeconds >= 60f)
+            return;
+        activeSeconds += Time.deltaTime;
+        if (activeSeconds >= 60f)
+            OnboardingLog.Once("play_60_seconds");
+    }
 
     private void Awake()
     {
@@ -29,7 +38,10 @@ public class CrazyGamesManager : MonoBehaviour
 
         gameplayStarted = true;
 
-        CrazySDK.Game.GameplayStart();
+        if (GameSession.SelectedLevel < 3)
+            OnboardingLog.Once(GameSession.SelectedLevel == 0 ? "level_1_ready" :
+                GameSession.SelectedLevel == 1 ? "level_2_started" : "level_3_started");
+        SyncGameplay();
     }
 
     public void StopGameplay()
@@ -39,51 +51,19 @@ public class CrazyGamesManager : MonoBehaviour
 
         gameplayStarted = false;
 
-        CrazySDK.Game.GameplayStop();
+        SyncGameplay();
     }
 
-    public void LevelAttemptCompleted()
+    public void SyncGameplay()
     {
-        completedAttempts++;
+        if (!CrazySDK.IsInitialized || reportedGameplay == gameplayStarted)
+            return;
 
-        Debug.Log(
-            "Completed attempts: " +
-            completedAttempts +
-            "/" +
-            ATTEMPTS_PER_AD
-        );
+        if (gameplayStarted)
+            CrazySDK.Game.GameplayStart();
+        else
+            CrazySDK.Game.GameplayStop();
 
-        if (completedAttempts >= ATTEMPTS_PER_AD)
-        {
-            completedAttempts = 0;
-            ShowMidgameAd();
-        }
-    }
-
-    private void ShowMidgameAd()
-    {
-        Debug.Log("Requesting midgame ad...");
-
-        CrazySDK.Ad.RequestAd(
-            CrazyAdType.Midgame,
-            OnAdStarted,
-            OnAdError,
-            OnAdFinished
-        );
-    }
-
-    private void OnAdStarted()
-    {
-        Debug.Log("Midgame ad started.");
-    }
-
-    private void OnAdError(CrazyGames.SdkError error)
-    {
-        Debug.Log("Midgame ad error: " + error);
-    }
-
-    private void OnAdFinished()
-    {
-        Debug.Log("Midgame ad finished.");
+        reportedGameplay = gameplayStarted;
     }
 }

@@ -1,5 +1,5 @@
 using UnityEngine;
-using UnityEngine.InputSystem;
+
 public class InputManager : MonoBehaviour
 {
     [SerializeField] private BoardRaycaster raycaster;
@@ -7,92 +7,55 @@ public class InputManager : MonoBehaviour
     [SerializeField] private RegionController controller;
     [SerializeField] private TutorialManager tutorialManager;
     private GameInput input;
-    private void Awake()
-{
-    input = new GameInput();
-}
-private void OnEnable()
-{
-    input.Enable();
-}
-private void OnDisable()
-{
-    input.Disable();
-}
-void Update()
-{
-    if (GameManager.Instance.IsGameCompleted)
-    return;
-    if (input.Gameplay.Press.WasPressedThisFrame())
-    {
-        BeginInput();
-    }
 
-    if (controller.HasActiveRegion &&
-        input.Gameplay.Press.IsPressed())
-    {
-        ContinueInput();
-    }
+    private void Awake() => input = new GameInput();
+    private void OnEnable() => input.Enable();
+    private void OnDisable() => input.Disable();
+    private void OnDestroy() => input.Dispose();
 
-    if (input.Gameplay.Press.WasReleasedThisFrame())
+    private void Update()
     {
-        controller.EndRegion();
-
-        if (tutorialManager != null)
+        var press = input.Gameplay.Press;
+        if (!GameManager.Instance.IsGameCompleted)
         {
-            tutorialManager.OnPlayerReleased();
+            if (press.WasPressedThisFrame())
+                BeginInput();
+
+            if (controller.HasActiveRegion && (press.IsPressed() || press.WasReleasedThisFrame()))
+                ContinueInput();
+        }
+
+        if (press.WasReleasedThisFrame() && controller.HasActiveRegion)
+        {
+            bool completed = controller.ActiveRegion.IsComplete;
+            controller.EndRegion();
+            tutorialManager?.OnPlayerReleased(completed);
         }
     }
-}
-void BeginInput()
-{
-    Vector2 pointerPosition =
-        input.Gameplay.Point.ReadValue<Vector2>();
 
-    BoardCell cell =
-        raycaster.GetCellUnderPointer(
-            pointerPosition
-        );
+    private BoardCell PointerCell() =>
+        raycaster.GetCellUnderPointer(input.Gameplay.Point.ReadValue<Vector2>());
 
-    if (cell == null)
-        return;
-
-    if (cell.Tile is not NumberTile numberTile)
-        return;
-
-    Region region =
-        regionManager.GetRegion(numberTile);
-
-    if (region == null)
-        return;
-
-    controller.BeginRegion(region);
-
-    if (tutorialManager != null)
+    private void BeginInput()
     {
-        tutorialManager.OnNumberTilePressed(
-            numberTile
-        );
+        if (PointerCell()?.Tile is not NumberTile numberTile)
+            return;
+
+        var region = regionManager.GetRegion(numberTile);
+        if (region == null)
+            return;
+
+        OnboardingLog.Once("first_input");
+        controller.BeginRegion(region);
+        tutorialManager?.OnNumberTilePressed();
     }
-}
-void ContinueInput()
-{
-    Vector2 pointer =
-        input.Gameplay.Point.ReadValue<Vector2>();
 
-    BoardCell cell =
-        raycaster.GetCellUnderPointer(pointer);
-
-    if (cell == null)
-        return;
-
-    controller.TryAddTile(cell.Tile);
-
-    if (tutorialManager != null)
+    private void ContinueInput()
     {
-        tutorialManager.OnTutorialTileEntered(
-            cell.Tile
-        );
+        var cell = PointerCell();
+        if (cell == null)
+            return;
+
+        controller.TryAddTile(cell.Tile);
     }
-}
 }

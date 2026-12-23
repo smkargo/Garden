@@ -4,14 +4,14 @@
 
 The goal is a relaxing puzzle game where every solved board helps a garden grow. Start with the existing 50 levels. Make the first minute easy to understand, make each move feel rewarding, and give players a reason to return.
 
-**Next up — Phase 2.** Replace the fixed Unity desktop layout and check the result in CrazyGames Preview.
+**Next up — Phase 2 verification.** Check the desktop release in CrazyGames Preview and review asset rights before submission.
 
 ## Progress
 
 | Phase | Area | Status | Priority |
 | --- | --- | --- | --- |
 | 1 | Startup and onboarding | Complete locally | Critical |
-| 2 | CrazyGames compliance | Pending | Critical |
+| 2 | CrazyGames compliance | Partial · local tests passed | Critical |
 | 3 | Gameplay feedback | Partial | Very high |
 | 4 | Level balance and hints | Partial | Very high |
 | 5 | Garden progression and retention | Pending | High |
@@ -19,9 +19,9 @@ The goal is a relaxing puzzle game where every solved board helps a garden grow.
 | 7 | Performance and testing | Partial | Critical |
 | 8 | Publishing and marketing | Pending | Critical |
 
-**1 complete locally, 4 partial, 3 pending.** Seven phases have work remaining. Recommended order after Phase 1 is **2 → 3 → 4 → 6 → 5 → 7 → 8**.
+**1 complete locally, 5 partial, 2 pending.** Seven phases have work remaining. Recommended order after Phase 1 is **2 → 3 → 4 → 6 → 5 → 7 → 8**.
 
-This snapshot includes uncommitted Unity work in the local workspace. The roadmap commit contains documentation only. Update the table and checklists as work lands, and link the implementation commits and test results.
+The Phase 1 and Phase 2 results below come from local desktop builds. Update the table and checklists as work lands, and link the implementation commits and test results.
 
 ## Phase 1 — Startup and onboarding
 
@@ -35,15 +35,34 @@ The local release contained 19 files totaling 31.5 MB, including alternative tex
 
 ## Phase 2 — CrazyGames compliance
 
-- [ ] Replace the fixed 960 × 600 canvas with a responsive Unity WebGL template. Remove the Unity footer, extra fullscreen button and white borders. Preserve board proportions.
-- [ ] Verify readable English text of at least 11 px at 800 × 450 and check larger 16:9 frames, including 1280 × 720 and 1920 × 1080.
-- [ ] Check the release in Chrome, Edge and CrazyGames Preview. Verify that the integrated SDK sends GameplayStart when the board becomes playable and GameplayStop when play ends.
-- [ ] Check transitions with ads disabled. Remove inactive ad prompts, external ads and external login options.
-- [ ] Pause audio on focus loss, restore it appropriately and persist master mute across reloads.
-- [ ] Verify relative asset paths, initial download ≤ 50 MB, total bundle ≤ 250 MB with SDK and ≤ 1,500 files.
+- [x] Replace the local fixed 960 × 600 canvas with a responsive Unity WebGL template. Remove the Unity footer, extra fullscreen button and white borders.
+- [x] Test local Chrome and Edge at 800 × 450, 907 × 510, 1280 × 720 and 1920 × 1080. Inspect the first puzzle, completion panel and home screen at 800 × 450.
+- [x] Check startup, restart, completion, reload into level 2 and return home. Chrome used a delayed SDK test double to check start/stop ordering. Edge blocked the SDK. Neither test served ads.
+- [x] Pause audio on focus loss, restore it appropriately and persist master mute across reloads. Local checks used synthetic blur/focus events and sampled Web Audio output.
+- [x] Verify relative loader and asset paths and release limits. The build contains 7 files totaling 31,457,299 bytes. The desktop files excluding the report and alternate ASTC data total 18,582,971 bytes.
+- [ ] In CrazyGames Preview, check all screens for legible English text (minimum 11 px at 800 × 450), clipping, unwanted prompts and real tab switching.
+- [ ] Verify live GameplayStart when the board is playable, GameplayStop when play ends, ad-disabled transitions and the measured initial download ≤ 50 MB.
 - [ ] Review originality, asset rights, age suitability and cross-promotion rules.
 
 The SDK is optional for Basic Launch. Garden already integrates it. Monetization is disabled during Basic Launch. Desktop is the first target. Revisit touch controls and the 20 MB mobile homepage download limit before enabling mobile.
+
+CrazyGames [uses its own Unity loader](https://docs.crazygames.com/resources/optimization-tips/). The project's HTML template controls the local preview. Keep required game behavior inside Unity.
+
+### Repeat the desktop checks
+
+Build with **WildBloom → Build CrazyGames Desktop**. Use Node.js, Python 3.9+, Chrome and Edge. From the project root, install the test dependency once and start the loopback server.
+
+```sh
+npm install --prefix Tests/WebGL --no-save --no-package-lock playwright-core@1.66.1
+python Tests/WebGL/serve.py
+```
+
+Run these commands in a second terminal at the project root. The tests use fresh browser sessions and save screenshots under `Builds/phase2-*.png`. Stop the server with Ctrl+C after testing.
+
+```sh
+node Tests/WebGL/phase2.mjs chrome
+node Tests/WebGL/phase2.mjs msedge
+```
 
 ## Phase 3 — Gameplay feedback
 

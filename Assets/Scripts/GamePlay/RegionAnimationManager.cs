@@ -15,20 +15,18 @@ public class RegionAnimationManager : MonoBehaviour
         StartCoroutine(BloomRoutine(region));
     }
 
-   private IEnumerator BloomRoutine(Region region)
-{
-    AudioManager.Instance.PlayFlower();
-
-    foreach (Tile tile in region.Tiles)
+    private IEnumerator BloomRoutine(Region region)
     {
-        tile.Complete(region.FlowerType);
+        AudioManager.Instance.PlayFlower();
+        OnboardingLog.Once("first_region_completed");
+        for (int i = 0; i < region.Tiles.Count; i++)
+        {
+            if (!region.IsComplete) yield break;
+            region.Tiles[i].Complete(region.FlowerType);
+            yield return new WaitForSeconds(0.08f);
+        }
 
-        yield return new WaitForSeconds(0.08f);
+        yield return new WaitForSeconds(0.16f);
+        GameManager.Instance.CheckWin();
     }
-
-    // Wait for the last bloom animation to finish
-    yield return new WaitForSeconds(0.5f);
-
-    GameManager.Instance.CheckWin();
-}
 }
