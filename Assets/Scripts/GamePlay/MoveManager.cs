@@ -41,23 +41,23 @@ public class MoveManager : MonoBehaviour
         CurrentMoves = 0;
     }
 
-   public int GetStars()
+  public int GetStars()
 {
+    // A completed level always receives at least 1 star.
     if (PerfectMoves <= 0)
         return 3;
 
-    float ratio =
-        (float)CurrentMoves / PerfectMoves;
-    if (ratio <= 1.25f)
+    float ratio = (float)CurrentMoves / PerfectMoves;
+
+    // Excellent
+    if (ratio <= 3f)
         return 3;
 
-    if (ratio <= 2f)
+    // Good
+    if (ratio <= 6f)
         return 2;
 
-
-    if (ratio <= 2.75f)
-        return 1;
-
-    return 0;
+    // Completed, but not very efficient
+    return 1;
 }
 }

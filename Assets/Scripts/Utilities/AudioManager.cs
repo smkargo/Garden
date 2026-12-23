@@ -162,4 +162,18 @@ public class AudioManager : MonoBehaviour
 
         sfxSource.PlayOneShot(clip);
     }
+    public void SetAudioForAd(bool adPlaying)
+{
+    if (adPlaying)
+    {
+        musicSource.Pause();
+    }
+    else
+    {
+        if (musicEnabled)
+        {
+            musicSource.UnPause();
+        }
+    }
+}
 }

@@ -5,6 +5,9 @@ public class GameUI : MonoBehaviour
 {
     public void Home()
     {
+        if (CrazyGamesManager.Instance != null)
+            CrazyGamesManager.Instance.StopGameplay();
+
         SceneManager.LoadScene("MainMenu");
     }
 
@@ -15,11 +18,15 @@ public class GameUI : MonoBehaviour
 
     public void Levels()
     {
+        if (CrazyGamesManager.Instance != null)
+            CrazyGamesManager.Instance.StopGameplay();
+
         SceneManager.LoadScene("LevelSelect");
     }
 
     public void ToggleSound()
     {
-        AudioManager.Instance.ToggleMute();
+        if (AudioManager.Instance != null)
+            AudioManager.Instance.ToggleMute();
     }
 }

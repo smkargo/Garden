@@ -52,6 +52,10 @@ public class BoardManager : MonoBehaviour
         CenterBoard();
         cameraController.FitBoard(Level.Board.Width,Level.Board.Height);
         GameManager.Instance.InitializeGame();
+        if (CrazyGamesManager.Instance != null)
+        {
+            CrazyGamesManager.Instance.StartGameplay();
+        }
     }
     public BoardCell GetCell(Vector2Int position)
 {

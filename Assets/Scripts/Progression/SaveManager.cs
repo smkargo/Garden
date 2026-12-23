@@ -1,70 +1,108 @@
-using System.IO;
 using System.Collections.Generic;
 using UnityEngine;
+
 public class SaveManager : MonoBehaviour
 {
     public static SaveManager Instance;
 
-    private SaveData saveData;
+    private const string SAVE_KEY = "WildBloom_SaveData";
 
-    private string SavePath =>
-        Path.Combine(Application.persistentDataPath, "save.json");
+    private SaveData saveData;
 
     public SaveData Data => saveData;
 
     private void Awake()
-{
-    if (Instance != null && Instance != this)
     {
-        Destroy(gameObject);
-        return;
-    }
+        if (Instance != null && Instance != this)
+        {
+            Destroy(gameObject);
+            return;
+        }
 
-    Instance = this;
-    DontDestroyOnLoad(gameObject);
-    Load();   // <-- ADD THIS
-}
+        Instance = this;
+        DontDestroyOnLoad(gameObject);
+
+        Load();
+    }
 
     public void Save()
     {
-        string json = JsonUtility.ToJson(saveData, true);
-        File.WriteAllText(SavePath, json);
+        if (saveData == null)
+            saveData = new SaveData();
+
+        string json = JsonUtility.ToJson(saveData);
+
+        PlayerPrefs.SetString(SAVE_KEY, json);
+        PlayerPrefs.Save();
     }
 
-  public void Load()
-{
-    if (File.Exists(SavePath))
+    public void Load()
     {
-        string json = File.ReadAllText(SavePath);
-        saveData = JsonUtility.FromJson<SaveData>(json);
+        if (PlayerPrefs.HasKey(SAVE_KEY))
+        {
+            string json = PlayerPrefs.GetString(SAVE_KEY);
+
+            if (!string.IsNullOrEmpty(json))
+            {
+                try
+                {
+                    saveData = JsonUtility.FromJson<SaveData>(json);
+                }
+                catch (System.Exception e)
+                {
+                    Debug.LogWarning(
+                        "Could not load save data: " + e.Message
+                    );
+
+                    saveData = null;
+                }
+            }
+        }
+
+        if (saveData == null)
+            saveData = new SaveData();
+
+        if (saveData.Levels == null)
+            saveData.Levels = new List<LevelProgress>();
+
+        if (saveData.Levels.Count == 0)
+        {
+            saveData.Levels.Add(
+                new LevelProgress
+                {
+                    Unlocked = true
+                }
+            );
+
+            Save();
+        }
     }
 
-    if (saveData == null)
+    [ContextMenu("Delete Save")]
+    public void DeleteSave()
+    {
+        PlayerPrefs.DeleteKey(SAVE_KEY);
+        PlayerPrefs.Save();
+
         saveData = new SaveData();
 
-    if (saveData.Levels == null)
-        saveData.Levels = new List<LevelProgress>();
-
-    if (saveData.Levels.Count == 0)
-    {
-        saveData.Levels.Add(new LevelProgress
-        {
-            Unlocked = true
-        });
+        saveData.Levels.Add(
+            new LevelProgress
+            {
+                Unlocked = true
+            }
+        );
 
         Save();
-    }
-}
-[ContextMenu("Delete Save")]
-public void DeleteSave()
-{
-    if (File.Exists(SavePath))
-        File.Delete(SavePath);
 
-    Debug.Log("Save deleted.");
-}
+        Debug.Log("WildBloom save deleted.");
+    }
+
     private void EnsureLevelExists(int levelIndex)
     {
+        if (levelIndex < 0)
+            return;
+
         while (saveData.Levels.Count <= levelIndex)
         {
             saveData.Levels.Add(new LevelProgress());
@@ -74,11 +112,18 @@ public void DeleteSave()
     public bool IsUnlocked(int levelIndex)
     {
         EnsureLevelExists(levelIndex);
+
+        if (levelIndex < 0 || levelIndex >= saveData.Levels.Count)
+            return false;
+
         return saveData.Levels[levelIndex].Unlocked;
     }
 
     public void UnlockLevel(int levelIndex)
     {
+        if (levelIndex < 0)
+            return;
+
         EnsureLevelExists(levelIndex);
 
         saveData.Levels[levelIndex].Unlocked = true;
@@ -88,6 +133,9 @@ public void DeleteSave()
 
     public int GetStars(int levelIndex)
     {
+        if (levelIndex < 0)
+            return 0;
+
         EnsureLevelExists(levelIndex);
 
         return saveData.Levels[levelIndex].Stars;
@@ -95,21 +143,38 @@ public void DeleteSave()
 
     public int GetBestMoves(int levelIndex)
     {
+        if (levelIndex < 0)
+            return 0;
+
         EnsureLevelExists(levelIndex);
 
         return saveData.Levels[levelIndex].BestMoves;
     }
 
-    public void SaveResult(int levelIndex, int stars, int moves)
+    public void SaveResult(
+        int levelIndex,
+        int stars,
+        int moves
+    )
     {
+        if (levelIndex < 0)
+            return;
+
         EnsureLevelExists(levelIndex);
 
-        LevelProgress progress = saveData.Levels[levelIndex];
+        LevelProgress progress =
+            saveData.Levels[levelIndex];
 
-        progress.Stars = Mathf.Max(progress.Stars, stars);
+        progress.Stars =
+            Mathf.Max(progress.Stars, stars);
 
-        if (progress.BestMoves == 0 || moves < progress.BestMoves)
+        if (
+            progress.BestMoves == 0 ||
+            moves < progress.BestMoves
+        )
+        {
             progress.BestMoves = moves;
+        }
 
         Save();
     }

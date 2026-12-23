@@ -21,32 +21,45 @@ public class GameManager : MonoBehaviour
         MoveManager.Instance.Initialize(regionManager.Regions);
 
         IsGameCompleted = false;
+
+        // Gameplay is now actually ready for the player.
+        if (CrazyGamesManager.Instance != null)
+        {
+            CrazyGamesManager.Instance.StartGameplay();
+        }
     }
 
-    public void CheckWin()
+   public void CheckWin()
+{
+    if (IsGameCompleted)
+        return;
+
+    if (!regionManager.AreAllRegionsCompleted())
+        return;
+
+    IsGameCompleted = true;
+
+    int level = LevelManager.Instance.CurrentLevelIndex;
+    int stars = MoveManager.Instance.GetStars();
+    int moves = MoveManager.Instance.CurrentMoves;
+
+    SaveManager.Instance.SaveResult(level, stars, moves);
+
+    SaveManager.Instance.UnlockLevel(level + 1);
+
+    // Count EVERY completed attempt, including replays.
+    if (CrazyGamesManager.Instance != null)
     {
-        if (IsGameCompleted)
-            return;
+        CrazyGamesManager.Instance.LevelAttemptCompleted();
+    }
 
-        if (!regionManager.AreAllRegionsCompleted())
-            return;
-
-        IsGameCompleted = true;
-
-        int level = LevelManager.Instance.CurrentLevelIndex;
-        int stars = MoveManager.Instance.GetStars();
-        int moves = MoveManager.Instance.CurrentMoves;
-
-        SaveManager.Instance.SaveResult(level, stars, moves);
-
-        // Unlock the next level
-        SaveManager.Instance.UnlockLevel(level + 1);
-        UIManager.Instance.ShowLevelComplete();
-            }
+    UIManager.Instance.ShowLevelComplete();
+}
 
     public void ResetGame()
     {
         IsGameCompleted = false;
+
         UIManager.Instance.HideLevelComplete();
-            }
+    }
 }

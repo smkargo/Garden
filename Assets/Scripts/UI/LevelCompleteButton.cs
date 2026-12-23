@@ -14,6 +14,9 @@ public class LevelCompleteButton : MonoBehaviour
     }
     public void LevelSelect()
     {
+        if (CrazyGamesManager.Instance != null)
+            CrazyGamesManager.Instance.StopGameplay();
+
         SceneManager.LoadScene("LevelSelect");
     }
 }
